@@ -1,0 +1,6 @@
+{
+  "name": "Sora",
+  "description": "Unified offline-first media library, comic & webtoon reader, novel reader, and personal video player.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

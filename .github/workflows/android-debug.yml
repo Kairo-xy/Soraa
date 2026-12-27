@@ -1,0 +1,60 @@
+name: Android Debug APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify APK and generate SHA-256 checksum
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          cp "$APK" Sora-debug.apk
+          sha256sum Sora-debug.apk > Sora-debug.apk.sha256
+          cat Sora-debug.apk.sha256
+
+      - name: Upload Sora-debug artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sora-debug
+          path: |
+            Sora-debug.apk
+            Sora-debug.apk.sha256
+
+      - name: Upload build reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-build-reports
+          path: app/build/reports/
+          if-no-files-found: ignore
